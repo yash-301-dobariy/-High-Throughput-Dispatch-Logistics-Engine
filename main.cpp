@@ -83,6 +83,7 @@ int main() {
     ConnectivitySegmentTree timeline(8); // 8-unit discrete temporal timeline
 
     // Inject temporary edge life horizons
+    // Inject temporary edge life horizons
     timeline.add_edge_lifetime(0, 4, 10, 20);
     timeline.add_edge_lifetime(2, 6, 20, 30);
     timeline.add_edge_lifetime(4, 7, 30, 40);
