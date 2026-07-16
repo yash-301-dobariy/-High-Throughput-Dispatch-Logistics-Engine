@@ -46,7 +46,7 @@ public:
 
         std::string line;
 
-        // NEW: Maps original OSM IDs to compact internal IDs
+     
         std::unordered_map<long long, int> id_mapping;
         int next_internal_id = 0;
 
@@ -105,7 +105,7 @@ public:
 
                     long long raw_ref = std::stoll(ref_str);
 
-                    // NEW: Convert OSM ID to internal ID
+                  
                     auto it = id_mapping.find(raw_ref);
 
                     if (it != id_mapping.end()) {

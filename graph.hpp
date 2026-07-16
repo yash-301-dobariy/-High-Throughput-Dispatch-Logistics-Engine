@@ -11,7 +11,7 @@ struct Edge
     int to_node;
     double base_distance;
     double traffic_factor;
-    bool is_closed = false; // ADDED: closed road flag
+    bool is_closed = false; 
 
     inline double get_travel_time() const
     {

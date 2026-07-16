@@ -121,7 +121,7 @@ public:
     }
 };
 
-// ADDED: Connectivity coordinator class to sync DsuWithRollback with DynamicGraph
+
 class TrafficConnectivityManager {
 private:
     std::unordered_map<int, int> node_to_idx;

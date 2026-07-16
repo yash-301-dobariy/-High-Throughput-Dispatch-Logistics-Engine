@@ -109,37 +109,6 @@ The system parses **OpenStreetMap (OSM)** data, constructs a dynamic road networ
 
 ---
 
-## 📊 Sample Output
-
-```text
-[SYSTEM] Ingesting OpenStreetMap XML Data Format...
-
-[SUCCESS] Ingestion Complete.
-
-[BENCHMARK] Initiating A* Search...
-
-[SUCCESS] Initial Route Resolved.
-
-[TRAFFIC UPDATER]
-High congestion detected.
-
-[SUCCESS] Congestion route resolved.
-
-[TRAFFIC UPDATER]
-Road closed.
-
-[DYNAMIC CONNECTIVITY]
-Destination still connected.
-
-[SUCCESS]
-Safely rerouted around closed road.
-
-[BENCHMARK]
-Executing Automated Stress Test...
-```
-
----
-
 ## 📈 Performance
 
 The project benchmarks:
