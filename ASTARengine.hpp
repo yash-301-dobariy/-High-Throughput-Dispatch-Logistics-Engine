@@ -84,6 +84,7 @@ public:
             }
 
             for (const auto& edge : graph.get_outgoing_edges(current)) {
+                if (edge.is_closed) continue; // ADDED: bypass closed roads
                 if (closed_set[edge.to_node]) continue;
 
                 double tentative_g = g_score[current] + edge.get_travel_time();

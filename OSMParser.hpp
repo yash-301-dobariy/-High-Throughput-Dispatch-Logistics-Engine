@@ -7,6 +7,7 @@
 #include <vector>
 #include <iostream>
 #include <cmath>
+#include <unordered_map>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -44,62 +45,111 @@ public:
         }
 
         std::string line;
+
+        // NEW: Maps original OSM IDs to compact internal IDs
+        std::unordered_map<long long, int> id_mapping;
+        int next_internal_id = 0;
+
         std::vector<int> current_way_nodes;
         bool in_way = false;
         int nodes_loaded = 0;
         int edges_loaded = 0;
 
-std::cout << "[SYSTEM] Ingesting OpenStreetMap XML Data Format..." << std::endl;
+        std::cout << "[SYSTEM] Ingesting OpenStreetMap XML Data Format..." << std::endl;
+
         while (std::getline(file, line)) {
+
             if (line.find("<node") != std::string::npos) {
+
                 std::string id_str = extract_attribute(line, "id");
                 std::string lat_str = extract_attribute(line, "lat");
                 std::string lon_str = extract_attribute(line, "lon");
 
-             if (!id_str.empty() && !lat_str.empty() && !lon_str.empty()) {
+                if (!id_str.empty() && !lat_str.empty() && !lon_str.empty()) {
+
                     long long raw_id = std::stoll(id_str);
-                    int id = static_cast<int>(raw_id % 1000000007); 
+
+                    // NEW: Assign a unique internal ID
+                    if (id_mapping.find(raw_id) == id_mapping.end()) {
+                        id_mapping[raw_id] = next_internal_id++;
+                    }
+
+                    int id = id_mapping[raw_id];
+
                     double lat = std::stod(lat_str);
                     double lon = std::stod(lon_str);
+
                     graph.add_node(id, "Node_" + std::to_string(id), lat, lon);
                     nodes_loaded++;
 
-                    // THE NEW LOADING BAR
                     if (nodes_loaded % 5000 == 0) {
-                        std::cout << "  ...processed " << nodes_loaded << " intersections..." << std::endl;
+                        std::cout << "  ...processed "
+                                  << nodes_loaded
+                                  << " intersections..."
+                                  << std::endl;
                     }
                 }
             }
+
             else if (line.find("<way") != std::string::npos) {
+
                 in_way = true;
                 current_way_nodes.clear();
             }
+
             else if (in_way && line.find("<nd ref=") != std::string::npos) {
+
                 std::string ref_str = extract_attribute(line, "ref");
+
                 if (!ref_str.empty()) {
+
                     long long raw_ref = std::stoll(ref_str);
-                    current_way_nodes.push_back(static_cast<int>(raw_ref % 1000000007));
+
+                    // NEW: Convert OSM ID to internal ID
+                    auto it = id_mapping.find(raw_ref);
+
+                    if (it != id_mapping.end()) {
+                        current_way_nodes.push_back(it->second);
+                    }
                 }
             }
+
             else if (in_way && line.find("</way>") != std::string::npos) {
+
                 in_way = false;
-                for (size_t i = 0; i < current_way_nodes.size() - 1; ++i) {
+
+                for (size_t i = 0; i + 1 < current_way_nodes.size(); ++i) {
+
                     int u = current_way_nodes[i];
                     int v = current_way_nodes[i + 1];
-                    
+
                     if (graph.has_node(u) && graph.has_node(v)) {
+
                         const Node& node_u = graph.get_node_data(u);
                         const Node& node_v = graph.get_node_data(v);
-                        double dist = calculate_distance(node_u.latitude, node_u.longitude, node_v.latitude, node_v.longitude);
-                        
+
+                        double dist = calculate_distance(
+                            node_u.latitude,
+                            node_u.longitude,
+                            node_v.latitude,
+                            node_v.longitude
+                        );
+
                         graph.add_edge(u, v, dist);
-                        graph.add_edge(v, u, dist); 
+                        graph.add_edge(v, u, dist);
+
                         edges_loaded += 2;
                     }
                 }
             }
         }
-        std::cout << "[SUCCESS] Ingestion Complete. Mapped " << nodes_loaded << " vertices and " << edges_loaded << " directed edges.\n";
+
+        std::cout << "[SUCCESS] Ingestion Complete. Mapped "
+                  << nodes_loaded
+                  << " vertices and "
+                  << edges_loaded
+                  << " directed edges.\n";
+
         return true;
     }
 };

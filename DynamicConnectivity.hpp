@@ -5,6 +5,8 @@
 #include <stack>
 #include <iostream>
 #include <utility>
+#include <unordered_map>
+#include "Graph.hpp"
 
 class DsuWithRollback {
 private:
@@ -116,6 +118,47 @@ public:
             dsu.rollback();
             operations_performed--;
         }
+    }
+};
+
+// ADDED: Connectivity coordinator class to sync DsuWithRollback with DynamicGraph
+class TrafficConnectivityManager {
+private:
+    std::unordered_map<int, int> node_to_idx;
+    DsuWithRollback dsu;
+
+public:
+    TrafficConnectivityManager(DynamicGraph& graph) : dsu(graph.get_all_node_ids().size()) {
+        std::vector<int> nodes = graph.get_all_node_ids();
+        for (size_t i = 0; i < nodes.size(); ++i) {
+            node_to_idx[nodes[i]] = i;
+        }
+        synchronize(graph);
+    }
+
+    void synchronize(DynamicGraph& graph) {
+        int n = node_to_idx.size();
+        dsu = DsuWithRollback(n);
+        
+        for (const auto& pair : node_to_idx) {
+            int u = pair.first;
+            int u_idx = pair.second;
+            for (const auto& edge : graph.get_outgoing_edges(u)) {
+                if (!edge.is_closed) {
+                    int v = edge.to_node;
+                    if (node_to_idx.find(v) != node_to_idx.end()) {
+                        dsu.unite(u_idx, node_to_idx[v]);
+                    }
+                }
+            }
+        }
+    }
+
+    bool is_connected(int u, int v) {
+        if (node_to_idx.find(u) == node_to_idx.end() || node_to_idx.find(v) == node_to_idx.end()) {
+            return false;
+        }
+        return dsu.find_root(node_to_idx[u]) == dsu.find_root(node_to_idx[v]);
     }
 };
 
