@@ -120,8 +120,6 @@ The project benchmarks:
 * Total route distance
 * Optimal delivery sequence
 
-Results are printed in CSV format for further analysis.
-
 ---
 
 ## 💡 Future Improvements
